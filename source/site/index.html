@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Shiro</title>
+<meta name="claude:search" content="Shiro, an Indian horror film you play, in four chapters, set in a hill village in Kumaon. You are Shiro, a small white dog who protects his owner Hana from the ghost of a killer only he can see. Follow scents with a limited smell bar, bark, hide, climb a dark two-floor house, solve a clock and symbol lock, and light four old memorial stones behind the haveli before 4:44 am. Film scenes, touch, keyboard and mouse controls.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<style>
+@font-face{font-family:"Tiro Devanagari Hindi";src:url(font/tiro-deva.woff2) format("woff2");unicode-range:U+0900-097F,U+1CD0-1CF9,U+200C-200D,U+20A8,U+20B9,U+25CC,U+A830-A839,U+A8E0-A8FF;font-display:swap}
+@font-face{font-family:"Tiro Devanagari Hindi";src:url(font/tiro-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-200B,U+200E-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215;font-display:swap}
+:root{color-scheme:dark;--ink:#f1e9da;--red:#d3303a;--night:#0a0f1a;--gold:#f0b45c}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--night);color:var(--ink);font:500 16px/1.5 system-ui,"Segoe UI","Tiro Devanagari Hindi",sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+h1,h2{font-family:"Tiro Devanagari Hindi",serif;font-weight:700;margin:0;line-height:1.05;text-wrap:balance}
+button{font-family:inherit;font-size:15px;font-weight:700;line-height:1.15;color:var(--ink);background:#0c1424cc;border:1px solid #f1e9da66;border-radius:4px;min-height:46px;padding:0 18px;cursor:pointer;touch-action:manipulation;transition:background-color .15s,border-color .15s,filter .15s}
+button:hover{border-color:var(--ink);background-color:#1b2740}button:active{filter:brightness(.8);translate:0 1px}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+button.go{background:var(--red);border-color:var(--red);color:#fff;font-size:18px;min-height:54px;padding:0 30px}button.go:hover{background:#e8404a;border-color:#ff9a9f}
+button.quiet{background:none;border-color:transparent;color:#d6ccbb;text-decoration:underline;text-underline-offset:4px}
+[hidden]{display:none!important}
+.screen{position:fixed;inset:0;display:flex;flex-direction:column;gap:14px;overflow:auto;touch-action:pan-y;padding:clamp(18px,5vw,56px)}
+.screen h2{font-size:clamp(34px,7vw,56px)}.screen p{margin:0;max-width:50ch}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+/* the start screen: the house behind, edges closed in, grain and a slow fog, all CSS */
+#title{padding-top:68px;isolation:isolate;justify-content:space-between;background:linear-gradient(#0a0f1a00 25%,#05070cf2 90%),radial-gradient(ellipse at 60% 40%,#0000 30%,#04060be0 100%);text-shadow:0 1px 6px #000}
+#title::before,#title::after{content:"";position:fixed;inset:-40px;z-index:-1;pointer-events:none}
+#title::before{opacity:.07;background:radial-gradient(#fff 0 .6px,#0000 1px) 0 0/5px 7px,radial-gradient(#000 0 1px,#0000 1.4px) 2px 3px/7px 5px;animation:grain .6s steps(3) infinite}
+#title::after{background:radial-gradient(45% 22% at 20% 78%,#9fb3cc2e,#0000),radial-gradient(55% 20% at 75% 62%,#9fb3cc22,#0000),radial-gradient(40% 18% at 50% 92%,#9fb3cc30,#0000);animation:fog 18s ease-in-out infinite alternate}
+@keyframes grain{33%{translate:3px -4px}66%{translate:-4px 2px}}@keyframes fog{from{translate:-30px 0}to{translate:30px -10px}}
+@media(prefers-reduced-motion:reduce){#title::before,#title::after{animation:none}}
+.head,.foot{display:flex;flex-direction:column;gap:10px;align-items:flex-start;flex:none}.head{margin-top:auto}
+.kicker{color:var(--gold);letter-spacing:.08em;font:400 clamp(14px,3.8vw,18px)/1.4 "Tiro Devanagari Hindi",serif}
+#title h1{font-size:clamp(68px,min(19vw,19vh),150px);line-height:.95;letter-spacing:.1em;text-transform:uppercase;color:#f7efe0;text-shadow:0 0 34px #d3303a66,0 3px 2px #000;padding-bottom:6px;background:linear-gradient(90deg,var(--red),#0000) left bottom/100% 2px no-repeat}
+.tag{font:italic 400 clamp(19px,3vw,26px)/1.3 "Tiro Devanagari Hindi",serif;color:#ffb4ae}.story{font-size:16px;color:#ded5c6}
+.foot .go{min-width:220px}#chs{display:grid;grid-template-columns:repeat(2,minmax(0,220px));gap:8px;width:100%}#chs button{text-align:left;padding:6px 14px}
+.notes{margin:2px 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px;color:#b9b2a6;max-width:640px}.notes li::before{content:"◆";color:var(--red);font-size:9px;margin-right:7px}
+#wait{width:min(320px,100%);min-height:54px;display:flex;flex-wrap:wrap;align-content:center;justify-content:space-between;gap:4px 10px;font-size:15px;color:#d6ccbb}
+@media(max-height:560px) and (min-width:640px){#title{display:grid;grid-template-columns:1fr 1fr;align-content:end;align-items:end;gap:28px;padding-block:14px}#tlang{left:clamp(18px,5vw,56px);right:auto}#title .story{font-size:14px}#title h1{font-size:clamp(56px,21vh,104px)}#title .notes{flex-direction:column}}
+@media(max-height:680px) and (max-width:639px){#title .story{font-size:14px;line-height:1.4}.head,.foot{gap:7px}}
+/* the end and the fail cards */
+#card{justify-content:safe center;align-items:center;text-align:center;gap:18px;background:radial-gradient(ellipse at 50% 45%,#05070cb0,#05070cf5 80%);text-shadow:0 1px 6px #000}
+#card h2::after{content:"";display:block;width:72px;height:2px;background:var(--red);margin:16px auto 0}#card p{font:400 18px/1.6 "Tiro Devanagari Hindi",serif;color:#e8dfce}#card .row{justify-content:center;margin-top:8px}#card .go{min-width:220px}#card .mark{order:-1;font-size:14px;letter-spacing:.5em;text-transform:uppercase;color:#a9a195;margin-bottom:-8px}
+#how{z-index:4;padding:12px;justify-content:safe center;align-items:center;background:#04060af0}
+#how>div{width:min(680px,100%);flex:none;background:#0b1220;border:1px solid #f1e9da2e;border-top:3px solid var(--red);border-radius:6px;padding:18px clamp(14px,4vw,28px)}#how h2{font-size:30px;margin-bottom:6px}
+#how table{width:100%;border-collapse:collapse;font-size:14px}#how th{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);text-align:center;padding:4px}#how td{border-top:1px solid #f1e9da1c;padding:5px 4px;line-height:1.35;text-align:center;vertical-align:middle}#how td:first-child{text-align:left;color:#bdb5a8}#how td b{display:block;font-size:16px;color:var(--ink)}
+kbd,.pad{display:inline-block;font:700 13px/1.3 inherit;font-family:inherit;border:1px solid #f1e9da88;border-radius:4px;padding:3px 8px;white-space:nowrap;background:#1b2740}kbd{border-bottom-width:3px}.pad{border-radius:20px}
+#how .close{position:sticky;bottom:0;width:100%;margin-top:12px;background:#1b2740;box-shadow:0 0 0 8px #0b1220}
+#lang{position:fixed;inset:0;z-index:5;background:#05070c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center}#lang p{margin:0;font-size:18px;color:#c9c2b6;text-wrap:balance}#lang div{display:flex;flex-wrap:wrap;justify-content:center;gap:16px;margin-top:22px}#lang button{width:220px;min-height:84px;font:700 30px/1 "Tiro Devanagari Hindi",serif}#lang button.mine{border-color:var(--gold)}
+.lang button[aria-pressed=true]{background:var(--ink);color:#0c1424}#tlang{position:absolute;right:16px;top:14px;display:flex}#tlang button{font-size:15px;min-height:44px;padding:0 14px;border-radius:0}#panel .lang{margin:0}#panel .lang button{flex:1}:lang(hi){letter-spacing:0!important}:where(:lang(hi)) button{font-size:16px}:lang(hi) #how th{font-size:14px}
+.keys{font-size:15px;color:#c9c2b6}
+#load{width:100%;height:4px;background:#f1e9da2a;border-radius:2px;overflow:hidden}#load i{display:block;height:100%;background:var(--red);transform:scaleX(.03);transform-origin:left;transition:transform .3s}
+/* the loading screen: a night, a ground line and Shiro to play with. Everything moves by transform, so it goes on while the page is busy building */
+#loader{position:fixed;inset:0;z-index:10;overflow:hidden;cursor:pointer;touch-action:none;display:flex;flex-direction:column;align-items:center;padding:8vh 20px 0;text-align:center;background:radial-gradient(circle at 82% 17%,#fff6dc 0 17px,#e9dcb855 19px,#8fa6c626 60px,#0000 150px),radial-gradient(ellipse at 50% 55%,#121d33,#060a14 70%,#020308);transition:opacity .8s}
+#loader.out{opacity:0}
+#loader::before,#loader::after{content:"";position:absolute;inset:-60px;pointer-events:none}
+#loader::before{background:radial-gradient(45% 16% at 25% 80%,#9fb3cc26,#0000),radial-gradient(55% 14% at 75% 72%,#9fb3cc1c,#0000),radial-gradient(50% 14% at 55% 92%,#9fb3cc2a,#0000);animation:fog 14s ease-in-out infinite alternate}
+#loader::after{opacity:.45;background:radial-gradient(#f0d9a8 0 1px,#0000 2px) 0 0/197px 173px,radial-gradient(#cfe0ff 0 .8px,#0000 1.6px) 80px 60px/131px 149px;animation:fog 26s linear infinite alternate}
+#loader h2{font-size:clamp(30px,8vw,46px);letter-spacing:.42em!important;text-indent:.42em;text-transform:uppercase;color:#f7efe0;text-shadow:0 0 24px #d3303a66;margin-bottom:3vh}
+#loader #wait{flex:none;position:relative;z-index:1}#loader #retry{margin:12px auto 0}
+#tip{margin:2vh 0 0;min-height:3em;max-width:34ch;font:italic 400 17px/1.45 "Tiro Devanagari Hindi",serif;color:#b9c4d8;text-wrap:balance;transition:opacity .4s}
+#yard{position:absolute;left:0;right:0;bottom:max(46px,17%);height:0;border-top:1px solid #9fb3cc55;box-shadow:0 0 18px 2px #9fb3cc22;--s:1}
+#dog,#ball,#woof{position:absolute;left:0}#dog{bottom:-6px;width:150px;height:110px;will-change:transform}
+#flip,#jmp,#dog svg{position:absolute;inset:0;overflow:visible}#flip{transform-origin:50% 95%;transform:scale(var(--s))}
+#dog svg{width:150px;height:110px;fill:#f4efe6;stroke-linecap:round;stroke-linejoin:round;will-change:transform;transition:transform .25s}
+#dog .leg{fill:none;stroke:#f4efe6;stroke-width:9.5}#dog .far{stroke:#c3bdb4}
+.h1,.h2{transform-origin:44px 70px}.f1,.f2{transform-origin:96px 68px}.tl,.bd{transform-origin:96px 70px}.hd{transform-origin:98px 58px}.ear{transform-origin:117px 26px;animation:ear 3.1s infinite}
+#dog .tl path{transform-origin:40px 60px;animation:wag .3s ease-in-out infinite alternate}
+.run svg.h2,.run svg.f1{animation:leg .19s ease-in-out infinite alternate}.run svg.h1,.run svg.f2{animation:leg .19s ease-in-out infinite alternate-reverse}.run #jmp{animation:bob .19s ease-in-out infinite alternate}
+.sit .bd,.sit .tl{transform:rotate(-24deg)}.sit .h1,.sit .h2{transform:translate(2px,22px) rotate(-78deg)}.sit .hd{transform:translate(-2px,2px)}
+.sit.scratch svg.h2{animation:scratch .13s infinite alternate}.scratch .hd{transform:rotate(14deg)}
+.sniff .hd{transform:translate(3px,19px) rotate(34deg)}.sniff .bd{transform:rotate(3deg)}
+#jmp.hop{animation:hop .55s ease-out!important}
+#mouth{opacity:0}.carry #mouth{opacity:1}
+#ball{bottom:0;width:15px;height:15px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ff9a8f,#c4262f 65%)}
+#woof{bottom:calc(152px*var(--s));padding:2px 12px;border-radius:14px 14px 14px 2px;background:#f4efe6;color:#111826;font-weight:700;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}#woof.on{opacity:1}
+.still,.still *{animation-play-state:paused!important}
+@keyframes leg{from{transform:rotate(-27deg)}to{transform:rotate(27deg)}}@keyframes bob{to{transform:translateY(-4px)}}@keyframes wag{from{transform:rotate(-9deg)}to{transform:rotate(12deg)}}@keyframes ear{0%,86%,94%,100%{transform:none}90%{transform:rotate(16deg)}}@keyframes scratch{from{transform:translate(8px,14px) rotate(-112deg)}to{transform:translate(8px,14px) rotate(-138deg)}}@keyframes hop{45%{transform:translateY(-52px) rotate(-9deg)}}
+@media(max-height:520px){#loader{padding-top:4vh}#loader h2{font-size:30px;margin-bottom:1vh}#tip{margin-top:6px}#yard{--s:.8}}
+@media(max-width:600px){#loader{background:radial-gradient(circle at 82% 38%,#fff6dc 0 13px,#e9dcb855 15px,#8fa6c626 46px,#0000 110px),radial-gradient(ellipse at 50% 55%,#121d33,#060a14 70%,#020308)}}
+@media(prefers-reduced-motion:reduce){#loader::before,#loader::after,.ear{animation:none}}
+#hud{position:fixed;inset:0;pointer-events:none}#top,#stats,#acts{transition:opacity .9s}#hud.close :is(#top,#stats){opacity:.1}#hud.close #acts{opacity:.4}
+#upper{position:absolute;left:16px;right:16px;top:14px;display:flex;flex-direction:column;align-items:center;gap:10px;transition:opacity .5s}#hud.titled:not(.cine) #upper{opacity:0}
+#top{position:relative;align-self:stretch;padding-right:80px;text-shadow:0 1px 8px #000,0 0 3px #000;isolation:isolate}#top::before{content:"";position:absolute;z-index:-1;inset:-14px -16px -18px;pointer-events:none;background:radial-gradient(min(440px,100%) 100% at 0 20%,#04060ac4 30%,#0000)}
+#clock{font:700 26px/1 "Tiro Devanagari Hindi",serif;transition:color .8s}#clock.late{color:var(--gold)}#clock.witch{color:#ff6b6b}#goal{max-width:34ch;margin-top:6px}
+#menu{position:absolute;right:14px;top:12px;pointer-events:auto;padding:0 14px;z-index:2}
+.meter{width:min(300px,64vw);text-align:center;font-size:14px;text-shadow:0 0 5px #000;transition:opacity .4s}
+.bar{height:6px;background:#0009;margin-top:4px}.bar i{display:block;height:100%;background:var(--red);transform-origin:left;will-change:transform}
+#stats{position:absolute;left:16px;bottom:16px;width:170px;font-size:14px;text-shadow:0 0 5px #000}#nose{margin-bottom:8px}#nose i{background:var(--gold);transition:transform .15s}#nose.low i{background:var(--red)}#voicebar{display:flex;gap:5px;margin-top:4px}#howl{margin-top:4px}#howl i{background:#9cc4ff}#voicebar i{flex:1;height:6px;background:linear-gradient(90deg,#dfe7f2 calc(var(--v,1)*100%),#0009 0)}
+#hint{max-width:min(560px,92vw);text-align:center;text-wrap:balance;font-weight:700;font-size:clamp(17px,2.3vw,20px);line-height:1.35;color:#ffd08a;padding:7px 18px 8px;border-radius:4px;background:#04060ad0;text-shadow:0 1px 2px #000;transition:opacity .4s}#hint:empty{display:none}#nose.rest .bar i{animation:rest 1s infinite alternate}@keyframes rest{to{opacity:.55}}#see.ask{animation:ask .7s 8 alternate}@keyframes ask{to{background:#9fc0dc;color:#0a1420}}@media(prefers-reduced-motion:reduce){#see.ask,#nose.rest .bar i{animation:none}}
+#page{position:fixed;inset:0;display:grid;place-items:center;padding:16px;background:#05070ccc;overflow:auto;touch-action:pan-y}#page>div{background:repeating-linear-gradient(transparent 0 26px,#7a5a2c1c 26px 27px),#d9cba8;color:#2a1d14;max-width:560px;padding:clamp(20px,5vw,40px);border-left:3px solid #8d141444;box-shadow:0 12px 28px #000c,inset 0 0 24px #7a5a2c44}#page h2{font-size:28px;margin-bottom:12px}#page .stamp{font:600 12px/1 system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#6d4c2d99;margin:-8px 0 12px}#page p{transition:color .6s;font:500 17px/1.6 "Tiro Devanagari Hindi",serif;margin:0 0 12px}#page .riddle{color:#8d1414;font-weight:700;font-size:19px}#page button{background:#2a1d14;margin-top:6px}
+#dials{position:fixed;inset:auto 0 0 0;padding:14px 16px 18px;display:flex;flex-direction:column;align-items:center;gap:12px;background:linear-gradient(#05070c00,#05070ce6 40%)}#dials .cols{display:flex;gap:clamp(18px,7vw,64px)}#dials .cols div{display:grid;gap:8px}#dials .cols button{width:74px;font-size:20px}#dials p{margin:0}
+#danger{width:min(560px,90vw);text-align:center;transition:opacity .7s;font:700 clamp(19px,2.6vw,25px)/1.2 "Tiro Devanagari Hindi",serif;color:#ff5a52;text-shadow:0 1px 4px #000,0 0 10px #f008;padding:6px 24px;background:linear-gradient(90deg,#0000,#04060ad0 40px calc(100% - 40px),#0000)}#hud.cine #danger{visibility:hidden}
+#lives{display:flex;gap:6px;margin-bottom:8px}#lives i{width:16px;height:15px;background:#e2474b;clip-path:polygon(50% 100%,4% 48%,0 26%,12% 4%,32% 0,50% 18%,68% 0,88% 4%,100% 26%,96% 48%)}
+#veil{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .25s}#veil[class]:not([class=""]){opacity:1}#veil.cupboard{background:linear-gradient(90deg,#060302 0 7%,#0000 12% 88%,#060302 93%),repeating-linear-gradient(#0a0604 0 3.6vh,#24150c 3.6vh 4.2vh,#0000 4.6vh 10.6vh,#0a0604 11vh)}#veil.close{background:radial-gradient(#0000 40%,#000b)}#veil.table,#veil.desk{background:linear-gradient(#050302 0 9%,#0000 19%),radial-gradient(#0000 50%,#000b)}#veil.sari{background:linear-gradient(90deg,#0b0405 0 20%,#1a0a0ce0 28%,#0000 37% 61%,#120a14e0 70%,#07040a 80%)}#veil.jar{background:radial-gradient(ellipse at 50% 42%,#0000 33%,#0a0705 47%)}#veil.peep{background:radial-gradient(ellipse at 50% 48%,#0000 17%,#050302d0 25%,#030201 31%)}#veil.bed{background:linear-gradient(#14060a 0 24%,#0000 38%,#0000 64%,#14060a 80%)}
+.now{display:block;width:74px;height:74px;border:3px solid #a8803a;box-sizing:border-box;opacity:.72;transition:opacity .15s,border-color .15s}.now.sel{opacity:1;border-color:#ffd98a;box-shadow:0 0 14px #ffb84a99}.now canvas{width:100%;height:100%;display:block}
+#photo{position:fixed;inset:0;display:grid;place-items:center;background:#05070cd9;padding:16px;text-align:center}#photo p{margin:12px 0 0}#tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;width:min(600px,92vw,118vh);margin:auto;background:#1d120c;padding:6px}#tiles canvas{width:100%;display:block;cursor:pointer;transition:transform .16s;box-shadow:inset 0 0 0 1px #d9cba838}#tiles.near{transition:transform 4.2s cubic-bezier(.5,0,.6,1);transform-origin:71% 17%;transform:scale(2.7)}#photo:has(.near) p{visibility:hidden}#photo{overflow:hidden}#tiles canvas.sel{outline:5px solid #ffb52e;z-index:1}#tiles.done canvas{outline:0}
+#clues{display:flex;gap:10px;flex-wrap:wrap}#clues div{text-align:center;font-size:14px}#clues canvas{display:block;width:64px;height:64px}
+/* one calm dark band for every voice: above the buttons, never over a title or a goal */
+#sub{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--ah,46px) + 34px);width:max-content;max-width:min(780px,92vw);padding:9px 46px 12px;background:linear-gradient(90deg,#04060a00,#04060ae0 38px calc(100% - 38px),#04060a00);text-align:center;font:500 25px/1.42 "Tiro Devanagari Hindi","Kohinoor Devanagari","Noto Serif Devanagari","Noto Sans Devanagari","Nirmala UI",Mangal,serif;color:#fbf5e9;text-shadow:0 1px 3px #000;text-wrap:balance;transition:opacity .12s}
+body:has(#photo:not([hidden])) #hud{z-index:3}body:has(#photo:not([hidden])) #hud::before,body:has(#photo:not([hidden])) #hud::after{display:none}body:has(#photo:not([hidden])) #hud #sub{bottom:10px;background:#04060ae0}#photo.done p{visibility:hidden}@media (min-aspect-ratio:4/3){#photo{justify-items:end;padding-right:4vw;background:linear-gradient(90deg,#05070c00 0 34%,#05070c90 60%)}#photo>div,#tiles{width:min(620px,54vw,90vh)}body:has(#photo:not([hidden])) #hud #sub{left:22%;max-width:36vw;bottom:22px}#tiles.near{transform:translate(-24vw,14vh) scale(2.7)}}@media (max-aspect-ratio:4/3){#photo{align-items:end;background:linear-gradient(#05070c00 0 40%,#05070c90 60%)}}
+#sub.dead b{color:#ff7a70}#sub.mimic b{color:#d89a90;letter-spacing:.04em}#sub.child b{color:#9cc4ff;letter-spacing:.03em}#sub>i{display:block;font:500 16px/1.35 system-ui,"Tiro Devanagari Hindi",sans-serif;color:#cfc6b8}#ptext .read{color:#6d0f0f}#ptext .en{font-size:.86em;opacity:.72;margin-top:-6px}
+#sub.kind{font-style:italic;color:#ffe6bd}
+#sub b{display:block;font:700 15px/1.4 system-ui,"Tiro Devanagari Hindi",sans-serif;color:var(--gold)}
+#acts{position:absolute;right:16px;bottom:18px;display:flex;flex-wrap:wrap-reverse;justify-content:flex-end;max-width:calc(100vw - 226px);gap:10px;align-items:flex-end;pointer-events:auto}
+#acts button{min-width:84px}#bark{position:relative;overflow:hidden}#bark::after{content:"";position:absolute;inset:0;background:#000a;transform-origin:left;transform:scaleX(var(--cd,0))}
+#see[aria-pressed=true]{background:#9fc0dc;color:#0a1420;border-color:#9fc0dc}#smell[aria-pressed=true]{background:var(--gold);color:#1b1206;border-color:var(--gold)}
+#stick{position:absolute;width:116px;height:116px;border:1px solid #f1e9da55;border-radius:50%;background:#0c142455;transform:translate(-50%,-50%)}#stick i{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;border-radius:50%;background:#f1e9da99}
+@media(pointer:coarse){#acts{display:grid;grid-template-columns:78px 78px 78px;gap:8px}#acts button{min-width:0;height:70px;padding:0 4px;font-size:15px}#act{grid-column:1/4;height:54px!important}#stats{bottom:14px;width:98px}#acts:has(#see:not([hidden])){grid-template-columns:repeat(4,62px)}#hud:has(#see:not([hidden])) #stats{width:78px}#acts:has(#see:not([hidden])) #act{grid-column:1/5}#acts:has(#see:not([hidden])) button{font-size:14px}.desk{display:none}#acts{max-width:none}#sub{font-size:21px;padding:8px 26px 10px;background:linear-gradient(90deg,#04060a80,#04060ae0 20px calc(100% - 20px),#04060a80)}}
+/* a narrow phone: four buttons beside the bars, not over them. The button of a long page is always in reach */
+@media(pointer:coarse) and (max-width:384px){#acts:has(#see:not([hidden])){grid-template-columns:repeat(4,54px);gap:6px}}
+#page button{position:sticky;bottom:0;box-shadow:0 0 0 8px #d9cba8e0}
+#need{display:flex;flex-wrap:wrap;gap:0 14px;max-width:44ch;margin-top:5px;font-size:15px;line-height:1.5;color:#e6dbc4}
+@media(pointer:fine) and (min-width:701px) and (max-width:1100px){#hud:not(.cine) #sub{max-width:calc(100vw - 300px)}}
+@media(max-height:480px){#sub{font-size:18px;padding:5px 40px 7px}#sub b{font-size:13px}#hud.cine #sub{bottom:calc(11vh + 6px)}}
+@media(pointer:coarse) and (max-height:480px){#sub{bottom:14px;left:calc(50% - 80px);max-width:calc(100vw - 436px);font-size:18px;padding:6px 18px 8px}#hud.cine #sub{left:50%;max-width:80vw}}
+@media(pointer:coarse) and (max-height:480px) and (max-width:760px){#hud:not(.cine) #sub{left:50%;max-width:64vw;bottom:auto;top:30%}}
+/* a low window: smaller words, and while a hint is up the goal makes room for it */
+@media(max-height:420px){#clock{font-size:20px}#goal,#task{font-size:14px;margin-top:3px;line-height:1.35}#need{font-size:13px;margin-top:3px}#goal{max-width:48ch}#need{max-width:60ch}#hint{font-size:15px;padding:4px 14px 5px}#upper{top:8px;gap:6px}#upper:has(#hint.on) :is(#goal,#need){display:none}}
+@media(max-height:420px) and (pointer:fine),(max-width:680px) and (pointer:fine){#acts{gap:6px}#acts button{min-height:36px;min-width:0;padding:0 10px;font-size:13px}#stats{width:130px}#acts{max-width:calc(100vw - 176px)}}
+@media(pointer:fine){.touch{display:none}}
+.bar{overflow:hidden}
+#hud::before,#hud::after{content:"";position:absolute;left:0;right:0;height:0;background:#000;transition:height .7s}#hud::before{top:0}#hud::after{bottom:0}
+#hud.cine::before,#hud.cine::after{height:11vh}#hud.cine :is(#top,#acts,#stats,#hint,#stick){visibility:hidden}#hud.cine #sub{bottom:calc(11vh + 18px);z-index:1}
+#task{color:var(--gold);font-weight:700;margin-top:6px}#task:empty{display:none}#hud.cine.tense #top{visibility:visible;z-index:2;top:11vh}
+#hud.cine.tense #sub{bottom:calc(11vh + 70px)}
+#hud.tense #hold{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(11vh + 14px)}#hud.tense #goal,#hud.tense #task{visibility:hidden}
+#skip{display:none;position:absolute;right:14px;bottom:max(6px,calc((11vh - 40px)/2));min-height:40px;font-size:14px;pointer-events:auto;z-index:2;background:none}#hud.cine #skip{display:block}
+#chap{position:absolute;left:clamp(20px,6vw,64px);right:20px;top:calc(11vh + 26px);padding-left:14px;border-left:3px solid var(--red);transition:opacity 1.2s;text-shadow:0 0 14px #000}#chap b{display:block;font:700 clamp(32px,6vw,56px)/1.1 "Tiro Devanagari Hindi",serif}#chap span{font-size:20px;letter-spacing:.03em}
+#panel{z-index:3;position:fixed;right:0;top:0;bottom:0;width:min(360px,100%);background:#0b1220f5;padding:18px 20px;overflow:auto;touch-action:pan-y}
+#panel h2{font-size:28px}#panel h3{margin:18px 0 6px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}#panel :is(#diary,#home,.howbtn){width:100%}#panel #home{margin-top:22px}#panel label{display:flex;gap:12px;align-items:center;min-height:44px;border-bottom:1px solid #f1e9da1c}#panel input{width:20px;height:20px;accent-color:var(--red);flex:none}#panel p{font-size:15px;color:#c9c2b6;margin:8px 0}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/EffectComposer.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/RenderPass.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/UnrealBloomPass.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/OutputPass.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/ShaderPass.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/MaskPass.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/Pass.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/shaders/CopyShader.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/shaders/OutputShader.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/shaders/LuminosityHighPassShader.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/utils/BufferGeometryUtils.js">
+<link rel="modulepreload" href="js/gfx.js">
+<link rel="modulepreload" href="js/house.js">
+<link rel="modulepreload" href="js/textures.js">
+<link rel="modulepreload" href="js/sdf.js">
+<link rel="modulepreload" href="js/sound.js">
+</head><body>
+<div id="loader">
+  <h2>Shiro</h2>
+  <div id="wait"><span id="step">Opening the haveli</span> <span id="pct">3%</span><div id="load"><i></i></div></div>
+  <p id="tip" aria-live="off"></p>
+  <div id="yard" aria-hidden="true"><div id="ball" hidden></div><div id="dog"><div id="flip"><div id="jmp"><svg class="h1" viewBox="0 0 150 110"><path class="leg far" d="M52 70Q45 85 52 92V101h7"/></svg><svg class="f1" viewBox="0 0 150 110"><path class="leg far" d="M103 68V101h7"/></svg><svg class="tl" viewBox="0 0 150 110"><path fill="none" stroke="#f4efe6" stroke-width="11" d="M40 60C18 58 13 34 28 28s26 9 13 15"/></svg><svg class="bd" viewBox="0 0 150 110"><path d="M34 66C32 50 46 47 66 50C82 52 90 46 96 36L116 56C114 74 104 82 90 80C76 77 66 77 54 80C40 82 35 76 34 66Z"/></svg><svg class="h2" viewBox="0 0 150 110"><path class="leg" d="M43 70Q35 85 43 92L42 102h7"/></svg><svg class="f2" viewBox="0 0 150 110"><path class="leg" d="M94 68L93 102h7"/></svg><svg class="hd" viewBox="0 0 150 110"><path fill="#d8d0c4" d="M94 30L93 5l18 17z"/><circle cx="108" cy="41" r="20"/><path d="M112 40Q139 39 140 48Q138 59 118 60Z"/><path fill="none" stroke="#d3303a" stroke-width="6" d="M92 55q11 11 27 6"/><circle fill="#f0b45c" cx="108" cy="68" r="4"/><ellipse fill="#161318" cx="116" cy="37" rx="2.6" ry="3.2"/><circle fill="#161318" cx="139" cy="47" r="3.8"/><path fill="none" stroke="#8a7f74" stroke-width="1.6" d="M137 52q-8 5-15 1"/><circle id="mouth" fill="#d3303a" cx="134" cy="55" r="7"/></svg><svg class="ear" viewBox="0 0 150 110"><path d="M107 24L120 3l7 28z"/><path fill="#e7aaa4" d="M113 22l6-11 3 15z"/></svg></div></div><div id="woof"></div></div></div>
+</div>
+<canvas id="c" aria-label="Game view"></canvas>
+<div id="veil"></div>
+<div id="hud" hidden>
+  <div id="upper">
+    <div id="top"><div id="clock">1:00 am</div><div id="task"></div><div id="goal"></div></div>
+    <div class="meter" id="hold" hidden>Genzo’s hold on Hana<div class="bar"><i></i></div></div>
+    <div id="danger" hidden aria-live="assertive"></div>
+    <div id="hint" style="opacity:0"></div>
+  </div>
+  <button id="menu">Menu</button>
+  <div id="sub" style="opacity:0" aria-live="polite"></div>
+  <div id="stats"><div id="lives" hidden><i></i><i></i><i></i></div><div id="nose">Energy<div class="bar"><i></i></div></div>Bark<div id="voicebar"><i></i><i></i><i></i></div><div id="howl" hidden>Howl (hold)<div class="bar"><i></i></div></div></div>
+  <div id="chap" style="opacity:0"><b></b><span></span></div>
+  <button id="skip">Skip scene</button>
+  <div id="stick" hidden><i></i></div>
+  <div id="acts"><button id="act" hidden>Look</button><button id="run">Sprint</button><button id="smell" aria-pressed="false">Smell</button><button id="bark">Bark</button><button id="see" aria-pressed="false" hidden>See</button></div>
+</div>
+<section id="lang"><p lang="hi">आवाज़ें हिंदी में हैं। पढ़ना किस भाषा में है?</p><p lang="en">The voices are in Hindi. Which language do you want to read?</p>
+  <div><button lang="hi">हिंदी</button><button lang="en">English</button></div></section>
+<section class="screen" id="title">
+  <div class="lang" id="tlang"><button lang="hi">हिंदी</button><button lang="en">English</button></div>
+  <div class="head">
+    <p class="kicker">One night in Kalidhar · An Indian horror film</p>
+    <h1>Shiro</h1>
+    <p class="tag">He smells what you cannot see.</p>
+    <p class="story">You are Shiro, a small white dog. A dead man follows you and Hana home, up the hill to her grandmother’s haveli. She can’t see him. You can, and he remembers dogs.</p>
+  </div>
+  <div class="foot">
+    <div class="row"><button class="go" id="cont" hidden>Continue</button><button class="go" id="play" hidden>Start Chapter 1</button></div>
+    <div class="row"><button id="chbtn" aria-expanded="false" hidden>Chapters</button><button class="howbtn">How to play</button><button class="quiet" id="setbtn" hidden>Settings</button></div>
+    <div id="chs" hidden><button>1. The Road Home</button><button>2. He’s Inside</button><button>3. Dadi’s Diary</button><button>4. 4:44</button></div>
+    <ul class="notes"><li>Headphones recommended</li><li>About 60 to 90 minutes</li><li>Voices in Hindi, subtitles in English or Hindi</li><li>Contains sudden scares and flickering lights. You can turn both off in Settings.</li></ul>
+  </div>
+</section>
+<section class="screen" id="card" hidden><h2></h2><p></p><div class="row"><button class="go"></button><button class="quiet" id="totitle">Back to title</button></div><p class="mark">Shiro</p></section>
+<section class="screen" id="how" hidden role="dialog" aria-labelledby="howh"><div><h2 id="howh">How to play</h2><table><tr><th></th><th>Keyboard</th><th>Touch</th></tr>
+<tr><td><b>Move</b>Walk where you like.</td><td><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></td><td><span class="pad">Drag left side</span></td></tr>
+<tr><td><b>Look around</b>Turn the camera.</td><td><kbd>Mouse</kbd></td><td><span class="pad">Drag right side</span></td></tr>
+<tr><td><b>Smell</b>Follow scent trails. It uses energy.</td><td><kbd>Q</kbd> <small>hold</small></td><td><span class="pad">Smell</span></td></tr>
+<tr><td><b>Bark</b>Startle him and call for Hana.</td><td><kbd>Space</kbd></td><td><span class="pad">Bark</span></td></tr>
+<tr><td><b>See</b>Night sight, once the lights go out.</td><td><kbd>F</kbd></td><td><span class="pad">See</span></td></tr>
+<tr><td><b>Hide</b>Slip out of sight. Also opens and picks up.</td><td><kbd>E</kbd></td><td><span class="pad">Hide</span></td></tr>
+<tr><td><b>Sprint</b>Run. It tires you.</td><td><kbd>Shift</kbd></td><td><span class="pad">Sprint</span> <small>hold</small></td></tr>
+<tr><td><b>Menu</b>Pause, sound, language.</td><td><kbd>Esc</kbd></td><td><span class="pad">Menu</span></td></tr>
+</table><button class="close">Close</button></div></section>
+<section id="page" hidden><div><h2></h2><div id="ptext"></div><button id="pbtn">Close</button></div></section>
+<section id="photo" hidden><div><div id="tiles"></div><p>Turn the pieces until the photograph is whole. Tap or click a piece to turn it.</p><p class="desk keys">Or use the arrow keys, and E to turn.</p></div></section>
+<section id="dials" hidden><div class="cols"><div><button data-k="up 0" aria-label="First wheel up">▲</button><span class="now"></span><button data-k="dn 0" aria-label="First wheel down">▼</button></div><div><button data-k="up 1" aria-label="Second wheel up">▲</button><span class="now"></span><button data-k="dn 1" aria-label="Second wheel down">▼</button></div><div><button data-k="up 2" aria-label="Third wheel up">▲</button><span class="now"></span><button data-k="dn 2" aria-label="Third wheel down">▼</button></div></div><div class="row"><button class="go" data-k="try">Try the lock</button><button data-k="leave">Step back</button></div><p class="desk keys">A and D choose a wheel, W and S turn it, E tries the lock, Esc steps back.</p></section>
+<aside id="panel" hidden><div class="row" style="justify-content:space-between"><h2>Paused</h2><button id="close">Resume</button></div>
+  <div id="clues" hidden></div><button id="diary" hidden style="margin-top:10px">Read Dadi’s diary</button>
+  <h3>Language</h3><div class="row lang"><button lang="hi">हिंदी</button><button lang="en">English</button></div>
+  <h3>Sound and scares</h3><label><input type="checkbox" id="snd" checked>Sound</label><label><input type="checkbox" id="voice" checked>Spoken dialogue</label>
+  <label><input type="checkbox" id="jump" checked>Sudden scares and flickering lights</label>
+  <h3>Graphics</h3><p>Graphics, one upgrade at a time. Turn some off if the game feels slow.</p><div id="opts"></div>
+  <h3>How to play</h3><button class="howbtn">How to play</button><button class="quiet" id="home">Quit to title</button></aside>
+<script>
+{ const $ = i => document.getElementById(i); let still = 0;
+  const H = { 'Opening the haveli': 'हवेली खुल रही है', Reload: 'फिर से खोलो', 'A game file did not load. Check your connection.': 'खेल पूरा नहीं आ पाया। इंटरनेट देखो।', 'This is taking longer than it should.': 'ज़रूरत से ज़्यादा देर लग रही है।', 'The game hit an error: ': 'खेल में गड़बड़ हो गई: ', 'This browser could not start 3D graphics. Close other tabs or try another browser.': 'यह ब्राउज़र 3D नहीं चला पाया। बाकी टैब बंद करो या दूसरा ब्राउज़र आज़माओ।' }, L = t => window.__lang === 'hi' ? H[t] || t : t, tr = t => window.__tr ? window.__tr(t) : L(t);
+  // the first screen: which language? Asked once; the menu changes it later
+  // voices are always Hindi; words on screen are English unless the player picks Hindi in the menu
+  let kept; try { kept = /^(hi|en)$/.exec(localStorage.getItem('shiro.text'))?.[0]; } catch {}
+  window.__lang = kept || 'en'; $('lang').hidden = true;
+  const mine = window.__lang;
+  for (const b of $('lang').querySelectorAll('button')) { b.className = b.lang === mine ? 'mine' : ''; b.onclick = () => { window.__lang = b.lang; $('lang').hidden = true; if (window.__setLang) window.__setLang(b.lang); else { try { localStorage.setItem('shiro.text', b.lang); } catch {} $('step').textContent = L($('step').textContent); } }; }
+  // How to play: here, so that it works while the game is still loading
+  let from; const how = v => { $('how').hidden = !v; if (v) { from = document.activeElement; $('how').querySelector('.close').focus(); } else from?.focus?.(); };
+  for (const b of document.querySelectorAll('.howbtn')) b.onclick = () => how(true);
+  $('how').querySelector('.close').onclick = () => how(false);
+  addEventListener('keydown', e => { if (!$('how').hidden && e.code === 'Escape') { e.stopImmediatePropagation(); how(false); } });
+  let most = 3, sit = () => {};
+  window.__progress = (p, t) => { still = 0; p = most = Math.max(most, p); $('load').firstElementChild.style.transform = 'scaleX(' + p / 100 + ')'; $('pct').textContent = Math.round(p) + '%'; if (t) { $('step').en = undefined; $('step').textContent = tr(t); } };
+  const fail = m => { if (window.__ready || $('retry')) return; if (/WebGL/.test(m)) m = 'This browser could not start 3D graphics. Close other tabs or try another browser.'; $('step').textContent = L(m); $('pct').textContent = ''; const b = document.createElement('button'); b.id = 'retry'; b.textContent = L('Reload'); b.style.marginTop = '12px'; b.onclick = () => location.reload(); $('wait').append(b); sit(); };
+  addEventListener('error', e => (e.target?.tagName === 'SCRIPT' || e.message) && fail(e.target?.tagName === 'SCRIPT' ? 'A game file did not load. Check your connection.' : L('The game hit an error: ') + (e.message || 'unknown')), true);
+  addEventListener('unhandledrejection', e => fail(L('The game hit an error: ') + (e.reason?.message || 'unknown')));
+  // counts seconds in which the page was free: a slow phone building its pictures is busy, not stuck
+  const iv = setInterval(() => { if (window.__ready) clearInterval(iv); else if (++still > 45) { clearInterval(iv); fail('This is taking longer than it should.'); } }, 1000);
+  // Shiro on the loading screen. He is moved with element.animate, which keeps going while the page is busy
+  const ld = $('loader'), dog = $('dog'), yard = $('yard'), ball = $('ball'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  Object.assign(H, { Ready: 'तैयार', 'Woof!': 'भौं!', 'Tap anywhere to throw a ball. Tap Shiro to say hello.': 'गेंद फेंकने के लिए कहीं भी छुओ। शीरो को छूकर नमस्ते कहो।', 'Headphones on, lights off.': 'हेडफ़ोन लगाओ, बत्ती बुझाओ।', 'Hold Q to smell what is hidden.': 'छिपी चीज़ें सूँघने के लिए Q दबाए रखो।', 'Hold Smell to find what is hidden.': 'छिपी चीज़ें ढूँढने के लिए "सूँघो" दबाए रखो।', 'Hide before he sees you.': 'उसके देखने से पहले छिप जाओ।', 'Bark to startle him.': 'उसे चौंकाने के लिए भौंको।', 'Press F to see in the dark.': 'अँधेरे में देखने के लिए F दबाओ।', 'Tap See to look in the dark.': 'अँधेरे में देखने के लिए "देखो" दबाओ।' });
+  const touch = matchMedia('(pointer:coarse)').matches, tips = ['Tap anywhere to throw a ball. Tap Shiro to say hello.', 'Headphones on, lights off.', touch ? 'Hold Smell to find what is hidden.' : 'Hold Q to smell what is hidden.', 'Hide before he sees you.', 'Bark to startle him.', touch ? 'Tap See to look in the dark.' : 'Press F to see in the dark.'];
+  let n = 0; const tip = () => { $('tip').style.opacity = 0; setTimeout(() => { $('tip').textContent = L(tips[n++ % tips.length]); $('tip').style.opacity = 1; }, 400); };
+  $('tip').textContent = L(tips[n++]); const tv = setInterval(tip, 5000);
+  const size = () => innerHeight <= 520 ? 0.8 : 1, inside = x => Math.max(75 * size(), Math.min(innerWidth - 75 * size(), x));
+  let x = innerWidth * 0.3, face = 1, move, next, then, thrown = false, last = 0;
+  const at = () => { if (!move) return x; const t = move.effect.getComputedTiming().progress; return move.from + (move.to - move.from) * (t ?? 1); };
+  const place = () => dog.style.transform = `translateX(${x - 75}px)`;
+  const pose = c => { dog.className = c + (thrown === 'got' ? ' carry' : ''); };
+  const stop = () => { x = at(); move?.cancel(); move = null; clearTimeout(next); place(); };
+  const turn = d => { face = d; $('flip').style.transform = `scaleX(${d * size()}) scaleY(${size()})`; };
+  const go = (to, speed, end) => { stop(); to = inside(to); const d = Math.abs(to - x); if (d < 8) return end(); turn(to > x ? 1 : -1); pose('run');
+    const m = move = dog.animate([{ transform: `translateX(${x - 75}px)` }, { transform: `translateX(${to - 75}px)` }], { duration: d / speed * 1000, fill: 'forwards' });
+    m.from = x; m.to = to; m.onfinish = () => { x = to; place(); m.cancel(); move = null; end(); }; };
+  const rest = (c, ms) => { pose(c); then = roam; next = setTimeout(roam, ms); };
+  const roam = () => { if (calm) return pose('sit'); const r = Math.random(), far = x < innerWidth / 2;
+    go(far ? innerWidth * (0.6 + 0.4 * Math.random()) : innerWidth * 0.4 * Math.random(), 150, () => r < 0.4 ? rest('sniff', 1500) : r < 0.6 ? rest('sit scratch', 1600) : r < 0.75 ? rest('sit', 1400) : roam()); };
+  const fetch = bx => { const d = bx > x ? 1 : -1; go(bx - d * 58 * size(), 340, () => { turn(d); thrown = 'got'; ball.hidden = true; pose('sniff'); next = setTimeout(() => go(innerWidth / 2, 190, () => { thrown = false; ball.hidden = false; ball.getAnimations().forEach(a => a.cancel()); ball.style.transform = `translateX(${inside(x + face * 66 * size()) - 7}px)`; rest('sit', 1800); }), 350); }); };
+  const woof = () => { stop(); thrown = false; pose(''); const b = $('woof'), j = $('jmp'); b.textContent = L('Woof!'); b.style.left = Math.max(4, Math.min(innerWidth - 80, x + face * 30)) - x + 75 + 'px'; b.classList.add('on'); if (!calm) { j.classList.remove('hop'); void j.offsetWidth; j.classList.add('hop'); } else pose('sit'); next = setTimeout(() => { b.classList.remove('on'); j.classList.remove('hop'); roam(); }, 1100); };
+  ld.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; const r = dog.getBoundingClientRect(); last = performance.now() + 700;
+    if (e.clientX > r.left + 10 && e.clientX < r.right - 10 && e.clientY > r.top - 20 && e.clientY < r.bottom + 20) return woof();
+    if (calm || $('retry')) return;
+    const bx = inside(e.clientX), up = e.clientY - yard.getBoundingClientRect().top - 8; thrown = true; ball.hidden = false;
+    ball.style.transform = `translateX(${bx - 7}px)`;
+    ball.animate([{ transform: `translate(${bx - 7}px,${Math.min(up, -20)}px)` }, { transform: `translate(${bx - 7}px,0)`, offset: 0.55 }, { transform: `translate(${bx - 7}px,-24px)`, offset: 0.78 }, { transform: `translate(${bx - 7}px,0)` }], { duration: 650, easing: 'ease-in' });
+    fetch(bx); });
+  ld.addEventListener('pointermove', e => { const t = performance.now(); if (calm || thrown || $('retry') || t < last || Math.abs(e.clientX - x) < 40) return; last = t + 180; go(e.clientX, 270, () => rest('sit', 1500)); });
+  document.addEventListener('visibilitychange', () => { if (ld.hidden) return; ld.classList.toggle('still', document.hidden); if (document.hidden) stop(); else if (!$('retry')) { thrown = false; ball.hidden = true; roam(); } });
+  sit = () => { stop(); thrown = false; pose('sit'); };
+  place(); roam();
+  // ready: say so, then fade away to the title. main.js sets __ready and hides #wait in one go, so wait a tick
+  let ready = false;
+  const gone = () => { if (ld.hidden) return; stop(); clearInterval(tv); ld.hidden = true; };
+  Object.defineProperty(window, '__ready', { configurable: true, get: () => ready, set: v => { ready = v; setTimeout(() => { $('wait').hidden = false; window.__progress(100); $('step').textContent = L('Ready'); setTimeout(() => ld.classList.add('out'), 500); setTimeout(gone, 1350); }); } });
+  new MutationObserver(() => $('title').hidden && gone()).observe($('title'), { attributeFilter: ['hidden'] });
+}
+</script>
+<script type="module" src="js/main.js"></script>
+</body></html>
