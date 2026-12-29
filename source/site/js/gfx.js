@@ -12,7 +12,11 @@ export const LOW =
   (navigator.deviceMemory > 0 && navigator.deviceMemory <= 4) ||
   (navigator.hardwareConcurrency > 0 && navigator.hardwareConcurrency <= 4);
 export const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
-export const mirrorU = { uMir: { value: null }, uMirM: { value: new THREE.Matrix4() }, uMirK: { value: LOW ? 0 : 1 } };
+export const mirrorU = {
+  uMir: { value: null },
+  uMirM: { value: new THREE.Matrix4() },
+  uMirK: { value: LOW ? 0 : 1 },
+};
 
 // floors blend in the mirrored scene; the roughness map decides how sharp it is
 export function reflective(m, k = 1) {
@@ -114,8 +118,6 @@ export function makeGfx(canvas) {
   comp.addPass(new OutputPass());
   comp.addPass(grade);
 
-  // the mirror and the picture show the same moment: the second one takes the places of all things as they are
-  scene.onBeforeRender = () => (scene.matrixWorldAutoUpdate = true);
   // mirror about y = 0
   const mrt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType }),
     mc = new THREE.PerspectiveCamera(),
@@ -126,7 +128,7 @@ export function makeGfx(canvas) {
     d = new THREE.Vector3(),
     bias = new THREE.Matrix4().set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1);
   function mirror() {
-    if (!mirrorU.uMirK.value) return false;
+    if (!mirrorU.uMirK.value) return;
     cam.getWorldPosition(p);
     cam.getWorldDirection(d);
     mc.position.set(p.x, -p.y, p.z);
@@ -155,14 +157,13 @@ export function makeGfx(canvas) {
     R.setRenderTarget(mrt);
     R.clear();
     R.render(scene, mc);
-    scene.matrixWorldAutoUpdate = false;
     R.setRenderTarget(null);
     R.toneMapping = tm;
     for (let i = 0; i < hidden.length; i++) hidden[i].visible = true;
-    return true;
   }
   const fit = (px) => Math.min(devicePixelRatio, Math.sqrt(px / (innerWidth * innerHeight))),
-    FLOOR = LOW ? 280000 : 330000;
+    FLOOR = LOW ? 280000 : 330000,
+    TOP = LOW ? 420000 : 900000;
   const kept = (() => {
     try {
       const v = +localStorage.getItem('shiro.px');
@@ -171,15 +172,23 @@ export function makeGfx(canvas) {
       return 0;
     }
   })();
-  let budget = kept || (LOW ? 420000 : 900000), // how many pixels this machine can do
+  let budget = kept || TOP, // how many pixels this machine can do
     q = fit(budget),
     acc = 0,
     n = 0,
     odd = 0,
     tried = 0,
     big = 1,
+    good = 0, // good stretches in a row
+    wait = 12, // how many of them before trying a sharper picture again
     stamp = false; // small() is on
   const shadows = [];
+  function keep() {
+    budget = Math.round(q * q * innerWidth * innerHeight);
+    try {
+      localStorage.setItem('shiro.px', budget);
+    } catch {}
+  }
   function size() {
     const w = innerWidth,
       h = innerHeight;
@@ -228,18 +237,28 @@ export function makeGfx(canvas) {
       if (n === 24) {
         const f = acc / n;
         acc = n = 0;
+        // it keeps up again (the heavy place is behind him): a step sharper, never past what it began with
+        if (f < 0.019 && !stamp && ++good >= wait && q < fit(TOP) * 0.98) {
+          good = 0;
+          q = Math.min(fit(TOP), q * 1.1);
+          size();
+          keep();
+        }
+        if (f >= 0.019) good = 0;
         if (f > 0.026) {
+          wait = Math.min(96, wait * 2); // each time it was too much, longer until the next try
           if (q > fit(FLOOR) * 1.02) {
             q = Math.max(fit(FLOOR), q * 0.84);
             size();
-            budget = Math.round(q * q * innerWidth * innerHeight);
-            try {
-              localStorage.setItem('shiro.px', budget);
-            } catch {}
+            keep();
           } else if (!tried++ || f < 0.0325 || f > 0.0342) api.slow?.(); // locked to 30 (battery saver): taking more away gains nothing
         }
       }
-      const placed = mirror();
+      // the mirror and the picture show the same moment: the places of all things are worked out once
+      scene.updateMatrixWorld();
+      api.placed?.();
+      scene.matrixWorldAutoUpdate = false;
+      mirror();
       odd++;
       let drawn = false;
       shadows.forEach((l, i) => {
@@ -255,7 +274,6 @@ export function makeGfx(canvas) {
       });
       api.fresh = false;
       R.shadowMap.needsUpdate = drawn;
-      scene.matrixWorldAutoUpdate = !placed; // the mirror has just worked out where everything stands
       comp.render();
       scene.matrixWorldAutoUpdate = true;
     },

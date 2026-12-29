@@ -1,5 +1,6 @@
 // The cast: scanned-style bodies on small skeletons. The joints are named and placed so that every scene can pose them by hand.
 import * as THREE from 'three';
+import { LOW } from './gfx.js';
 import { clone as skelClone } from 'three/addons/utils/SkeletonUtils.js';
 import { mix, smooth, clamp } from './sdf.js';
 import { picture, packed } from './img.js';
@@ -262,7 +263,7 @@ function coat(sk, root, p, len, N, dens, X = null) {
     const d = eye
       .setFromMatrixPosition(cam.matrixWorld)
       .distanceTo(self.setFromMatrixPosition(o.matrixWorld));
-    const half = o.userData.thin || d * Math.tan((cam.fov * Math.PI) / 360) > 1;
+    const half = o.userData.thin || d * Math.tan((cam.fov * Math.PI) / 360) > (LOW ? 0.7 : 1);
     g.setDrawRange(0, keep.length * (half ? Math.ceil(N / 2) : N));
   };
   return o;
@@ -350,7 +351,7 @@ export function makeDog() {
   wetEyes(lib.shiba.parts[0].m);
   const { root, B, sk } = body('shiba'),
     S = 0.72 / 0.66,
-    fur = coat(sk, root, lib.shiba.parts[0], 0.021, small ? 9 : 16, 420, dogFur),
+    fur = coat(sk, root, lib.shiba.parts[0], 0.021, small ? 9 : LOW ? 12 : 16, 420, dogFur),
     b = B.body,
     head = B.head,
     neck = B.neck,

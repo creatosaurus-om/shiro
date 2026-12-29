@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { makeBatcher } from './batch.js';
 import { makeGfx, makeEnv, makeParticles, pU, mirrorU, coarse, calm, LOW } from './gfx.js';
 import { walls, solids, slide, stride, roundIt, tie, tieUp, segHit } from './solid.js';
 import { makeHouse, route, clear, floorY, treadY, boardX, yardAt, nodes, STX, STY, STZ } from './house.js';
@@ -2653,6 +2654,10 @@ await tick(78);
 title();
 for (let i = 0; i < 40; i++) update(0.05);
 await tick(82, 'Preparing the dark');
+const BT = makeBatcher(Object.values(roots), G.floors);
+await BT.build(scene, () => tick(82, 'Preparing the dark'));
+BT.shadows(R);
+G.placed = BT.sync;
 // compile shaders in the background so the page stays responsive
 world('house');
 for (const k in roots) roots[k].visible = true;
@@ -2786,6 +2791,7 @@ let last = performance.now(),
 })(last);
 // used for testing
 window.game = {
+  BT,
   vox,
   R,
   route,
